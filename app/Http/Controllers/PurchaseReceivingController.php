@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\ProductBatch;
 use App\Models\Purchase;
+use App\Models\StockMovement;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -127,7 +129,7 @@ class PurchaseReceivingController extends Controller
 
                 $quantity = $purchaseItem->quantity;
 
-                ProductBatch::create([
+                $batch = ProductBatch::create([
                     'product_id' => $product->id,
                     'purchase_item_id' => $purchaseItem->id,
                     'batch_number' => $batchNumber,
@@ -137,6 +139,20 @@ class PurchaseReceivingController extends Controller
                     'quantity_remaining' => $quantity,
                     'unit_cost' => $purchaseItem->unit_cost,
                     'status' => 'available',
+                ]);
+
+                StockMovement::create([
+                    'product_id' => $product->id,
+                    'product_batch_id' => $batch->id,
+                    'user_id' => Auth::id(),
+                    'purchase_item_id' => $purchaseItem->id,
+                    'sale_item_batch_id' => null,
+                    'movement_type' => 'purchase_in',
+                    'quantity' => $quantity,
+                    'previous_stock' => 0,
+                    'new_stock' => $quantity,
+                    'reason' => 'Purchase receiving: ' . $lockedPurchase->purchase_number,
+                    'movement_date' => now(),
                 ]);
             }
 
@@ -148,6 +164,6 @@ class PurchaseReceivingController extends Controller
 
         return redirect()
             ->route('purchases.show', $purchase)
-            ->with('success', 'Purchase received successfully. Inventory batches have been recorded.');
+            ->with('success', 'Purchase received successfully. Inventory batches and stock movements have been recorded.');
     }
 }
