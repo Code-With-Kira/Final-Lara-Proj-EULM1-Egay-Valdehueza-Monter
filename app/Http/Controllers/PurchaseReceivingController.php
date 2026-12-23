@@ -92,8 +92,12 @@ class PurchaseReceivingController extends Controller
 
                 $product = $purchaseItem->product;
                 $batchNumber = trim((string) $receivingItem['batch_number']);
-                $manufacturingDate = $receivingItem['manufacturing_date'] ?: null;
-                $expirationDate = $receivingItem['expiration_date'] ?: null;
+                $manufacturingDate = !empty($receivingItem['manufacturing_date'])
+                    ? $receivingItem['manufacturing_date']
+                    : null;
+                $expirationDate = !empty($receivingItem['expiration_date'])
+                    ? $receivingItem['expiration_date']
+                    : null;
 
                 if ($batchNumber === '') {
                     throw ValidationException::withMessages([
