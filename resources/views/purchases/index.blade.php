@@ -8,10 +8,12 @@
                 </p>
             </div>
 
-            <a href="{{ route('purchases.create') }}"
+            <button type="button"
+                x-data=""
+                x-on:click.prevent="$dispatch('open-modal', 'create-purchase')"
                 class="inline-flex items-center justify-center rounded-lg bg-green-700 px-4 py-2 text-sm font-medium text-white hover:bg-green-800">
                 Create Purchase
-            </a>
+            </button>
         </div>
     </x-slot>
 
@@ -155,4 +157,16 @@
             </div>
         </div>
     </div>
+
+    <x-modal name="create-purchase" :show="$errors->any()" max-width="5xl" focusable>
+        <div class="border-b border-gray-200 px-6 py-5">
+            <h2 class="text-xl font-semibold text-gray-800">Create Purchase</h2>
+            <p class="mt-1 text-sm text-gray-500">Record a new supplier purchase.</p>
+        </div>
+
+        <div class="max-h-[75vh] overflow-y-auto p-6">
+            @include('components.validation-errors')
+            @include('purchases._form', ['modalForm' => true])
+        </div>
+    </x-modal>
 </x-app-layout>
